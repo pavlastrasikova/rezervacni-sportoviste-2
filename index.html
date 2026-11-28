@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SportFlow | Rezervační systém sportovišť & lekcí</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --bg-surface: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #27354f;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.35);
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #8b5cf6;
+      --accent-rose: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .brand-font { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+
+    /* Top Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(10, 15, 29, 0.88);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.1rem;
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    /* Role switcher bar in Header */
+    .role-switcher {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 30px;
+      display: flex;
+      gap: 4px;
+      border: 1px solid var(--border-color);
+    }
+    .role-btn {
+      padding: 0.45rem 1rem;
+      border-radius: 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: var(--transition);
+    }
+    .role-btn:hover { color: var(--text-main); }
+    .role-btn.active[data-role="user"] {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+    .role-btn.active[data-role="trainer"] {
+      background: var(--accent-purple);
+      color: #fff;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+    }
+    .role-btn.active[data-role="admin"] {
+      background: var(--accent-emerald);
+      color: #fff;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Hero Banner */
+    .hero {
+      padding: 3rem 1.5rem 1.8rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 1rem;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 30px;
+      font-size: 0.85rem;
+      color: #60a5fa;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.4rem);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 860px;
+      margin: 0 auto 1.75rem;
+    }
+
+    /* Device Preview Selector */
+    .preview-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .control-label {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 0.5rem;
+    }
+    .device-btn {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+    }
+    .device-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text-main); }
+    .device-btn.active {
+      background: var(--bg-card);
+      border-color: var(--primary);
+      color: #60a5fa;
+    }
+
+    /* Simulator Wrapper */
+    .simulator-wrapper {
+      max-width: 1400px;
+      margin: 0 auto 4rem;
+      padding: 0 1rem;
+      transition: var(--transition);
+    }
+    .mockup-frame {
+      background: #000;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 28px;
+      padding: 12px;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 35px -10px var(--primary-glow);
+      transition: max-width 0.4s ease, border-radius 0.4s ease;
+      margin: 0 auto;
+    }
+    .mockup-frame.device-desktop { max-width: 100%; border-radius: 20px; }
+    .mockup-frame.device-tablet { max-width: 840px; border-radius: 28px; }
+    .mockup-frame.device-mobile { max-width: 430px; border-radius: 40px; padding: 10px; }
+
+    .screen-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: #111827;
+      border-radius: 12px 12px 0 0;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .current-mode-indicator {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+    }
+    .app-screen {
+      background: var(--bg-surface);
+      border-radius: 0 0 16px 16px;
+      min-height: 720px;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    /* App Internal Navigation / Tabs */
+    .app-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .app-nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.03); color: var(--text-main); }
+    .tab-btn.active {
+      background: var(--bg-card);
+      border-color: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    .app-user-profile { display: flex; align-items: center; gap: 0.75rem; }
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* Views */
+    .view-content { display: none; animation: fadeIn 0.3s ease; }
+    .view-content.active-view { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Role Alert Banner inside app */
+    .role-banner {
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .role-banner.banner-user {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.15), rgba(30, 58, 138, 0.1));
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    .role-banner.banner-trainer {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.15), rgba(88, 28, 135, 0.1));
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    .role-banner.banner-admin {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), rgba(6, 78, 59, 0.1));
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Cards Grid */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: var(--transition);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: var(--shadow-soft);
+    }
+    .card-img-wrap {
+      height: 160px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #0f172a;
+    }
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .card:hover .card-img { transform: scale(1.05); }
+
+    .card-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .card-desc { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; flex-grow: 1; }
+
+    .sport-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .sport-pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #93c5fd;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-color);
+      padding-top: 0.85rem;
+      margin-top: auto;
+    }
+    .price-tag { font-size: 1.1rem; font-weight: 700; color: #38bdf8; }
+    .price-sub { font-size: 0.75rem; color: var(--text-dim); }
+
+    .btn {
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.78rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #2563eb; box-shadow: 0 0 15px var(--primary-glow); }
+    .btn-purple { background: var(--accent-purple); color: #fff; }
+    .btn-purple:hover { background: #7c3aed; }
+    .btn-emerald { background: var(--accent-emerald); color: #fff; }
+    .btn-emerald:hover { background: #059669; }
+    .btn-rose { background: var(--accent-rose); color: #fff; }
+    .btn-rose:hover { background: #e11d48; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+    .btn-outline:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.85);
+      transform: translateY(20px);
+      transition: transform 0.25s ease;
+    }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+    .modal-body { padding: 1.5rem; }
+
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted); }
+    .form-control {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+
+    /* Difficulty Badges */
+    .badge-diff {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .diff-easy { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .diff-medium { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .diff-hard { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* Training Items */
+    .training-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      transition: var(--transition);
+    }
+    .training-item:hover { border-color: rgba(255,255,255,0.18); background: var(--bg-card-hover); }
+
+    .training-info {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex: 1;
+      min-width: 280px;
+    }
+    .training-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #c084fc;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    /* Calendar Grid for Days */
+    .calendar-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .calendar-days-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .cal-day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .cal-day-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      background: var(--bg-card-hover);
+    }
+    .cal-day-card.selected-day {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.15);
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Employee Task Board */
+    .tasks-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+    .staff-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+    .staff-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .staff-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #fff;
+    }
+    .task-entry {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .task-status-pill {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .status-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .status-done { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    /* Past Trainings Archive */
+    .history-calendar {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .history-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      background: var(--bg-card-hover);
+    }
+
+    .payment-badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .pass-badge {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+      color: #c084fc;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      border: 1px solid var(--accent-emerald);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 2000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Navigation -->
+  <header class="navbar">
+    <a href="#" class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-bolt"></i></div>
+      <span>SportFlow <span style="font-size: 0.7rem; color: #60a5fa; background: rgba(59,130,246,0.15); padding: 2px 7px; border-radius: 10px;">PRO v2.5</span></span>
+    </a>
+
+    <!-- Top Role Switcher -->
+    <div class="role-switcher">
+      <button class="role-btn active" data-role="user" onclick="switchRole('user')">
+        <i class="fa-solid fa-user"></i> Uživatel
+      </button>
+      <button class="role-btn" data-role="trainer" onclick="switchRole('trainer')">
+        <i class="fa-solid fa-dumbbell"></i> Trenér
+      </button>
+      <button class="role-btn" data-role="admin" onclick="switchRole('admin')">
+        <i class="fa-solid fa-shield-halved"></i> Správce (Admin)
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Presentation Section -->
+  <section class="hero">
+    <div class="hero-badge">
+      <i class="fa-solid fa-sparkles"></i> Kompletní systém sportovišť, lekcí & personálu
+    </div>
+    <h1>Systém sportovišť, tréninků, permanentek & personálu</h1>
+    <p>
+      Rezervace hřišť bez zbytečných štítků, <strong>měsíční permanentky</strong>, schvalování tréninků správcem, <strong>týdenní kalendář lekcí</strong>, <strong>sekce zaměstnanců s úkoly</strong> a <strong>archiv proběhlých lekcí</strong>.
+    </p>
+
+    <!-- Device switcher preview -->
+    <div class="preview-controls">
+      <span class="control-label"><i class="fa-solid fa-display"></i> Simulovat zařízení:</span>
+      <button class="device-btn active" onclick="setDevice('desktop', this)">
+        <i class="fa-solid fa-desktop"></i> PC / Notebook
+      </button>
+      <button class="device-btn" onclick="setDevice('tablet', this)">
+        <i class="fa-solid fa-tablet-screen-button"></i> Tablet
+      </button>
+      <button class="device-btn" onclick="setDevice('mobile', this)">
+        <i class="fa-solid fa-mobile-screen"></i> Mobilní telefon
+      </button>
+    </div>
+  </section>
+
+  <!-- Interactive Simulator Mockup -->
+  <section class="simulator-wrapper">
+    <div class="mockup-frame device-desktop" id="mockupFrame">
+      
+      <!-- Window Title Bar -->
+      <div class="screen-header-bar">
+        <div class="dots">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+        </div>
+        <div class="current-mode-indicator" id="roleIndicator">
+          Aktivní pohled: <strong style="color: #60a5fa;">Běžný uživatel</strong>
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-dim);">
+          <i class="fa-solid fa-lock"></i> SportFlow Enterprise
+        </div>
+      </div>
+
+      <!-- App Inside Screen -->
+      <div class="app-screen">
+
+        <!-- In-App Header & Navigation -->
+        <div class="app-nav">
+          <div class="app-nav-tabs">
+            <button class="tab-btn active" onclick="showAppTab('hriste', this)">
+              <i class="fa-solid fa-futbol"></i> Hřiště & Sporty
+            </button>
+            <button class="tab-btn" onclick="showAppTab('treninky', this)">
+              <i class="fa-solid fa-users"></i> Tréninky & Lekce
+            </button>
+            <button class="tab-btn" onclick="showAppTab('kalendar-tydne', this)">
+              <i class="fa-solid fa-calendar-days"></i> Kalendář lekcí dle dnů
+            </button>
+            <button class="tab-btn" id="userHistoryTab" onclick="showAppTab('moje-rezervace', this)">
+              <i class="fa-solid fa-clock-rotate-left"></i> Moje přihlášky & Permanentky
+            </button>
+            <button class="tab-btn" onclick="showAppTab('sporty-all', this)">
+              <i class="fa-solid fa-list-check"></i> Katalog sportů (rozklik)
+            </button>
+            <!-- Admin exclusive tabs -->
+            <button class="tab-btn" id="adminSpecialTab" style="display:none;" onclick="showAppTab('sprava', this)">
+              <i class="fa-solid fa-chart-line"></i> Dashboard správce
+            </button>
+            <button class="tab-btn" id="adminStaffTab" style="display:none;" onclick="showAppTab('zamestnanci', this)">
+              <i class="fa-solid fa-clipboard-user"></i> Personál & Úkoly
+            </button>
+            <button class="tab-btn" id="adminHistoryTab" style="display:none;" onclick="showAppTab('kalendar-historie', this)">
+              <i class="fa-solid fa-calendar-check"></i> Proběhlé tréninky & Zápisy
+            </button>
+          </div>
+
+          <div class="app-user-profile">
+            <div class="user-avatar" id="avatarLetter">U</div>
+            <div style="line-height: 1.2;">
+              <div style="font-size: 0.85rem; font-weight: 700;" id="profileName">Jan Novák</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted);" id="profileRole">Návštěvník</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role Context Banner -->
+        <div class="role-banner banner-user" id="roleBanner">
+          <div>
+            <h4 style="font-size: 0.95rem; margin-bottom: 2px;" id="bannerTitle">Pohled: Běžný uživatel</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);" id="bannerText">
+              Můžete si zarezervovat hřiště, koupit <strong>výhodnou měsíční permanentku</strong> na pravidelné lekce nebo si <strong>zarezervovat vlastní trénink</strong>, který schválí správce areálu.
+            </p>
+          </div>
+          <div id="bannerActionSlot">
+            <button class="btn btn-primary" style="font-size: 0.8rem;" onclick="openUserCustomBookingModal()">
+              <i class="fa-solid fa-plus-circle"></i> Zarezervovat vlastní trénink
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= TAB 1: HŘIŠTĚ & SPORTOVIŠTĚ ================= -->
+        <div class="view-content active-view" id="tab-hriste">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.2rem; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <h2 style="font-size: 1.4rem;">Dostupná sportoviště</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">
+                Fotografie bez rušivých štítků a s novými dostupnými cenami. Klikněte pro zobrazení detailu a rezervace.
+              </p>
+            </div>
+          </div>
+
+          <!-- Courts Grid (Čisté fotky bez rámečků vpravo nahoře) -->
+          <div class="grid-cards">
+            
+            <div class="card" onclick="openCourtModal('Hala A - Multifunkční palubovka')">
+              <div class="card-img-wrap">
+                <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?w=700&auto=format&fit=crop&q=80" alt="Multifunkční hala" class="card-img">
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Hala A - Multifunkční palubovka</h3>
+                <p class="card-desc">Vytápěná vnitřní hala s odpruženou podlahou pro volejbal, basketbal i futsal.</p>
+                <div class="sport-pill-row">
+                  <span class="sport-pill"><i class="fa-solid fa-volleyball"></i> Volejbal</span>
+                  <span class="sport-pill"><i class="fa-solid fa-basketball"></i> Basketbal</span>
+                  <span class="sport-pill"><i class="fa-solid fa-futbol"></i> Futsal</span>
+                </div>
+                <div class="card-footer">
+                  <div><span class="price-tag">450 Kč</span> <span class="price-sub">/ hod</span></div>
+                  <button class="btn btn-primary btn-sm"><i class="fa-regular fa-calendar-check"></i> Detail & Sporty</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" onclick="openCourtModal('Venkovní kurt 1 - Antuka')">
+              <div class="card-img-wrap">
+                <img src="https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=700&auto=format&fit=crop&q=80" alt="Tenisový kurt" class="card-img">
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Venkovní kurt 1 - Antuka</h3>
+                <p class="card-desc">Kvalitní červená antuka s večerním osvětlením a lavičkami.</p>
+                <div class="sport-pill-row">
+                  <span class="sport-pill"><i class="fa-solid fa-table-tennis-paddle-ball"></i> Tenis</span>
+                  <span class="sport-pill"><i class="fa-solid fa-futbol"></i> Nohejbal</span>
+                </div>
+                <div class="card-footer">
+                  <div><span class="price-tag">240 Kč</span> <span class="price-sub">/ hod</span></div>
+                  <button class="btn btn-primary btn-sm"><i class="fa-regular fa-calendar-check"></i> Detail & Sporty</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" onclick="openCourtModal('Hřiště s umělou trávou (UT)')">
+              <div class="card-img-wrap">
+                <img src="https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=700&auto=format&fit=crop&q=80" alt="Fotbalové hřiště" class="card-img">
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Hřiště s umělou trávou (UT 3G)</h3>
+                <p class="card-desc">Moderní certifikovaný povrch 3. generace pro malou kopanou a ragby.</p>
+                <div class="sport-pill-row">
+                  <span class="sport-pill"><i class="fa-solid fa-futbol"></i> Malá kopaná</span>
+                  <span class="sport-pill"><i class="fa-solid fa-baseball-bat-ball"></i> Ragby</span>
+                </div>
+                <div class="card-footer">
+                  <div><span class="price-tag">490 Kč</span> <span class="price-sub">/ hod plocha</span></div>
+                  <button class="btn btn-primary btn-sm"><i class="fa-regular fa-calendar-check"></i> Detail & Sporty</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" onclick="openCourtModal('Zrcadlový sál & Gym B')">
+              <div class="card-img-wrap">
+                <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=700&auto=format&fit=crop&q=80" alt="Zrcadlový sál" class="card-img">
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Zrcadlový sál & Gym B</h3>
+                <p class="card-desc">Klimatizovaný sál se zrcadlovou stěnou, audio soupravou a pomůckami na cvičení.</p>
+                <div class="sport-pill-row">
+                  <span class="sport-pill"><i class="fa-solid fa-spa"></i> Jóga / Pilates</span>
+                  <span class="sport-pill"><i class="fa-solid fa-fire"></i> Kruhový trénink</span>
+                </div>
+                <div class="card-footer">
+                  <div><span class="price-tag">350 Kč</span> <span class="price-sub">/ hod</span></div>
+                  <button class="btn btn-primary btn-sm"><i class="fa-regular fa-calendar-check"></i> Detail & Sporty</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" onclick="openCourtModal('Beachvolejbalové kurty (2x)')">
+              <div class="card-img-wrap">
+                <img src="https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?w=700&auto=format&fit=crop&q=80" alt="Plážový volejbal" class="card-img">
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Beachvolejbalové kurty (2x)</h3>
+                <p class="card-desc">Dvě hřiště s jemným křemičitým pískem a sprchou přímo u kurtu.</p>
+                <div class="sport-pill-row">
+                  <span class="sport-pill"><i class="fa-solid fa-volleyball"></i> Beachvolejbal</span>
+                </div>
+                <div class="card-footer">
+                  <div><span class="price-tag">280 Kč</span> <span class="price-sub">/ hod</span></div>
+                  <button class="btn btn-primary btn-sm"><i class="fa-regular fa-calendar-check"></i> Detail & Sporty</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" onclick="openCourtModal('Badminton & Squash zóna')">
+              <div class="card-img-wrap">
+                <img src="https://images.unsplash.com/photo-1599474924187-334a4ae5bd3c?w=700&auto=format&fit=crop&q=80" alt="Badminton kurt" class="card-img">
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Badminton & Squash zóna</h3>
+                <p class="card-desc">Čtyři badmintonové kurty Taraflex a 2 klimatizované squash boxy ASB.</p>
+                <div class="sport-pill-row">
+                  <span class="sport-pill"><i class="fa-solid fa-feather"></i> Badminton</span>
+                  <span class="sport-pill"><i class="fa-solid fa-table-tennis-paddle-ball"></i> Squash</span>
+                </div>
+                <div class="card-footer">
+                  <div><span class="price-tag">220 Kč</span> <span class="price-sub">/ hod</span></div>
+                  <button class="btn btn-primary btn-sm"><i class="fa-regular fa-calendar-check"></i> Detail & Sporty</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= TAB 2: TRÉNINKY & LEKCE ================= -->
+        <div class="view-content" id="tab-treninky">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h2 style="font-size: 1.4rem;" id="trainingsHeading">Všechny tréninky a vedené lekce</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted);" id="trainingsSubheading">
+                Možnost jednorázového vstupu nebo zakoupení <strong>měsíční permanentky</strong> na pravidelné lekce.
+              </p>
+            </div>
+            <div id="trainerActionHeader"></div>
+          </div>
+
+          <!-- Training List Container -->
+          <div id="trainingListContainer"></div>
+        </div>
+
+        <!-- ================= TAB 3: KALENDÁŘ LEKCÍ DLE DNŮ ================= -->
+        <div class="view-content" id="tab-kalendar-tydne">
+          <div style="margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.4rem;">Týdenní kalendář tréninků areálu</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Klikněte na libovolný den a podívejte se na <strong>kompletní rozpis všech lekcí v celém areálu</strong> pro vybraný den.
+            </p>
+          </div>
+
+          <div class="calendar-days-grid" id="calendarDaysRow">
+            <div class="cal-day-card" onclick="selectCalendarDay('Pondělí', this)">
+              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Po</div>
+              <div style="font-size: 1.15rem; font-weight: 700;">Pondělí</div>
+              <div style="font-size: 0.75rem; color: #60a5fa; margin-top: 4px;">2 lekce</div>
+            </div>
+            <div class="cal-day-card" onclick="selectCalendarDay('Úterý', this)">
+              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Út</div>
+              <div style="font-size: 1.15rem; font-weight: 700;">Úterý</div>
+              <div style="font-size: 0.75rem; color: #60a5fa; margin-top: 4px;">2 lekce</div>
+            </div>
+            <div class="cal-day-card selected-day" onclick="selectCalendarDay('Středa', this)">
+              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">St</div>
+              <div style="font-size: 1.15rem; font-weight: 700;">Středa</div>
+              <div style="font-size: 0.75rem; color: #60a5fa; margin-top: 4px;">3 lekce (HIIT)</div>
+            </div>
+            <div class="cal-day-card" onclick="selectCalendarDay('Čtvrtek', this)">
+              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Čt</div>
+              <div style="font-size: 1.15rem; font-weight: 700;">Čtvrtek</div>
+              <div style="font-size: 0.75rem; color: #60a5fa; margin-top: 4px;">2 lekce (Jóga)</div>
+            </div>
+            <div class="cal-day-card" onclick="selectCalendarDay('Pátek', this)">
+              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Pá</div>
+              <div style="font-size: 1.15rem; font-weight: 700;">Pátek</div>
+              <div style="font-size: 0.75rem; color: #60a5fa; margin-top: 4px;">2 lekce</div>
+            </div>
+            <div class="cal-day-card" onclick="selectCalendarDay('Sobota', this)">
+              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">So</div>
+              <div style="font-size: 1.15rem; font-weight: 700;">Sobota</div>
+              <div style="font-size: 0.75rem; color: #60a5fa; margin-top: 4px;">1 lekce (Tenis)</div>
+            </div>
+            <div class="cal-day-card" onclick="selectCalendarDay('Neděle', this)">
+              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Ne</div>
+              <div style="font-size: 1.15rem; font-weight: 700;">Neděle</div>
+              <div style="font-size: 0.75rem; color: #60a5fa; margin-top: 4px;">1 lekce</div>
+            </div>
+          </div>
+
+          <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+              <h3 style="font-size: 1.2rem;" id="selectedDayTitle">Rozvrh lekcí pro: Středa</h3>
+              <span class="payment-badge" id="selectedDayCountBadge">Celkem 3 lekce v areálu</span>
+            </div>
+            <div id="dayTrainingsResultList"></div>
+          </div>
+        </div>
+
+        <!-- ================= TAB 4: MOJE PŘIHLÁŠKY & PERMANENTKY (UŽIVATEL) ================= -->
+        <div class="view-content" id="tab-moje-rezervace">
+          <div style="margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.4rem;">Moje přihlášky na tréninky & Měsíční permanentky</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Přehled vašich aktivních vstupů, zakoupených permanentek i žádostí čekajících na schválení.
+            </p>
+          </div>
+
+          <div id="userReservationsContainer" style="display: flex; flex-direction: column; gap: 1rem;">
+            
+            <div class="training-item" style="border-left: 4px solid #8b5cf6;">
+              <div class="training-info">
+                <div class="training-icon-box" style="background: rgba(139, 92, 246, 0.15); color: #c084fc;">
+                  <i class="fa-solid fa-id-card"></i>
+                </div>
+                <div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; flex-wrap: wrap;">
+                    <h4 style="font-size: 1.05rem;">Měsíční permanentka: Intenzivní HIIT (každou středu)</h4>
+                    <span class="pass-badge"><i class="fa-solid fa-repeat"></i> Měsíční permanentka (4 lekce)</span>
+                    <span class="payment-badge"><i class="fa-solid fa-check"></i> Aktivní</span>
+                  </div>
+                  <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <span><i class="fa-regular fa-calendar-check"></i> Platnost do: 31. 12. 2026</span>
+                    <span><i class="fa-solid fa-location-dot"></i> Zrcadlový sál & Gym B</span>
+                    <span><i class="fa-solid fa-user-tie"></i> Trenér: Mgr. Petr Kovář</span>
+                  </div>
+                  <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.4rem;">
+                    Zbývá vyčerpat: <strong>3 z 4 vstupů</strong> (Garantované místo každou středu v 17:30).
+                  </div>
+                </div>
+              </div>
+              <div>
+                <button class="btn btn-outline btn-sm" onclick="showToast('Členský QR kód permanentky zobrazen')">
+                  <i class="fa-solid fa-qrcode"></i> Kód permanentky
+                </button>
+              </div>
+            </div>
+
+            <div class="training-item" style="border-left: 4px solid #3b82f6;">
+              <div class="training-info">
+                <div class="training-icon-box" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">
+                  <i class="fa-solid fa-ticket"></i>
+                </div>
+                <div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                    <h4 style="font-size: 1.05rem;">Ranní regenerační jóga & mobilita</h4>
+                    <span class="payment-badge"><i class="fa-solid fa-check"></i> Jednorázový vstup</span>
+                  </div>
+                  <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <span><i class="fa-regular fa-clock"></i> Čtvrtek 07:15 - 08:15</span>
+                    <span><i class="fa-solid fa-location-dot"></i> Zrcadlový sál</span>
+                    <span><i class="fa-solid fa-user-tie"></i> Trenérka: Eliška Procházková</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <button class="btn btn-outline btn-sm" onclick="showToast('Jednorázový QR kód zobrazen')">
+                  <i class="fa-solid fa-qrcode"></i> Vstupenka QR
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= TAB 5: KATALOG SPORTŮ S ROZKLIKEM ================= -->
+        <div class="view-content" id="tab-sporty-all">
+          <div style="margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.4rem;">Katalog sportů areálu</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Klikněte na libovolný sport pro zobrazení nejbližších tréninků, trenérů a prostor.
+            </p>
+          </div>
+          <div class="grid-cards" id="sportsInteractiveCatalog"></div>
+        </div>
+
+        <!-- ================= TAB 6: DASHBOARD SPRÁVCE (SCHVALOVÁNÍ) ================= -->
+        <div class="view-content" id="tab-sprava">
+          <div style="margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.4rem;">Administrátorský řídicí panel</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Schvalování nových tréninků a rezervací od trenérů i běžných uživatelů.
+            </p>
+          </div>
+
+          <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <h4 style="font-size: 1.05rem; color: #fbbf24; margin-bottom: 0.75rem;">
+              <i class="fa-solid fa-bell"></i> Čekající rezervace a tréninky ke schválení:
+            </h4>
+            
+            <div id="adminPendingRequestsContainer" style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <div class="task-entry" id="pendingCard-1" style="background: var(--bg-card); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                  <div style="font-weight: 700; font-size: 1rem;">Kondiční kruhový boot-camp (Pátek 18:00)</div>
+                  <div style="font-size: 0.82rem; color: var(--text-muted);">Žadatel: <strong>Trenér Petr Kovář</strong> • Hřiště: Umělá tráva (UT) • Kapacita: 20 osob</div>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="btn btn-emerald btn-sm" onclick="approveRequest('pendingCard-1', 'Trénink trenéra Petra Kováře byl schválen!')">
+                    <i class="fa-solid fa-check"></i> Schválit
+                  </button>
+                  <button class="btn btn-rose btn-sm" onclick="rejectRequest('pendingCard-1')">
+                    <i class="fa-solid fa-xmark"></i> Zamítnout
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div style="background: var(--bg-card); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">Dnešní tržba</div>
+              <div style="font-size: 1.6rem; font-weight: 800; color: #10b981; margin: 4px 0;">19 450 Kč</div>
+              <div style="font-size: 0.75rem; color: #34d399;"><i class="fa-solid fa-arrow-up"></i> Včetně měsíčních permanentek</div>
+            </div>
+            <div style="background: var(--bg-card); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">Aktivní permanentky</div>
+              <div style="font-size: 1.6rem; font-weight: 800; color: #8b5cf6; margin: 4px 0;">38 uživatelů</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Pravidelné měsíční předplatné</div>
+            </div>
+            <div style="background: var(--bg-card); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">Čekající schválení</div>
+              <div style="font-size: 1.6rem; font-weight: 800; color: #f59e0b; margin: 4px 0;">1 žádost</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Vyžaduje akci správce</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAB 7: PERSONÁL & ÚKOLY (ZAMĚSTNANCI ZPĚT!) ================= -->
+        <div class="view-content" id="tab-zamestnanci">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h2 style="font-size: 1.4rem;">Správa zaměstnanců & Přidělování úkolů</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">
+                Zadávání konkrétních časovaných úkolů personálu areálu (např. úprava antuky, příprava pomůcek, úklid ploch v daný čas).
+              </p>
+            </div>
+            <div>
+              <button class="btn btn-emerald" onclick="openAddTaskModal()">
+                <i class="fa-solid fa-plus"></i> Přidat úkol zaměstnanci
+              </button>
+            </div>
+          </div>
+
+          <div class="tasks-board" id="staffTasksContainer">
+            
+            <!-- Employee 1: Marie -->
+            <div class="staff-card" id="staff-card-marie">
+              <div class="staff-header">
+                <div class="staff-avatar" style="background: linear-gradient(135deg, #ec4899, #be185d);">M</div>
+                <div style="flex: 1;">
+                  <h4 style="font-size: 1.05rem;">Marie Novotná</h4>
+                  <div style="font-size: 0.75rem; color: var(--text-muted);"><i class="fa-solid fa-broom"></i> Úklidový servis & hygiena</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="openAddTaskModal('Marie Novotná')"><i class="fa-solid fa-plus"></i></button>
+              </div>
+
+              <div id="tasks-marie">
+                <div class="task-entry">
+                  <div>
+                    <div style="font-weight: 600;"><i class="fa-solid fa-clock" style="color: #60a5fa;"></i> 20:00 - Úklid a dezinfekce Zrcadlového sálu</div>
+                    <div style="font-size: 0.75rem; color: var(--text-dim);">Vytření cvičební plochy a vyvětrání po večerním HIIT tréninku</div>
+                  </div>
+                  <span class="task-status-pill status-pending">Čeká</span>
+                </div>
+
+                <div class="task-entry">
+                  <div>
+                    <div style="font-weight: 600;"><i class="fa-solid fa-clock" style="color: #60a5fa;"></i> 21:30 - Kontrola hygienických potřeb a košů</div>
+                    <div style="font-size: 0.75rem; color: var(--text-dim);">Doplnění mýdel a papírových ručníků na toaletách</div>
+                  </div>
+                  <span class="task-status-pill status-pending">Čeká</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Employee 2: Josef -->
+            <div class="staff-card" id="staff-card-josef">
+              <div class="staff-header">
+                <div class="staff-avatar" style="background: linear-gradient(135deg, #f59e0b, #b45309);">J</div>
+                <div style="flex: 1;">
+                  <h4 style="font-size: 1.05rem;">Josef Kroupa</h4>
+                  <div style="font-size: 0.75rem; color: var(--text-muted);"><i class="fa-solid fa-wrench"></i> Správce povrchů & technika</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="openAddTaskModal('Josef Kroupa')"><i class="fa-solid fa-plus"></i></button>
+              </div>
+
+              <div id="tasks-josef">
+                <div class="task-entry">
+                  <div>
+                    <div style="font-weight: 600;"><i class="fa-solid fa-clock" style="color: #60a5fa;"></i> 18:30 - Zapnutí LED osvětlení kurtu 1</div>
+                    <div style="font-size: 0.75rem; color: var(--text-dim);">Příprava večerního osvětlení pro rezervovaný tenisový zápas</div>
+                  </div>
+                  <span class="task-status-pill status-pending">Čeká</span>
+                </div>
+
+                <div class="task-entry">
+                  <div>
+                    <div style="font-weight: 600;"><i class="fa-solid fa-clock" style="color: #60a5fa;"></i> 21:00 - Kartáčování a kropení antuky</div>
+                    <div style="font-size: 0.75rem; color: var(--text-dim);">Noční úprava kurtů před ranním provozem</div>
+                  </div>
+                  <span class="task-status-pill status-pending">Čeká</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Employee 3: Lucie -->
+            <div class="staff-card" id="staff-card-lucie">
+              <div class="staff-header">
+                <div class="staff-avatar" style="background: linear-gradient(135deg, #10b981, #047857);">L</div>
+                <div style="flex: 1;">
+                  <h4 style="font-size: 1.05rem;">Lucie Veselá</h4>
+                  <div style="font-size: 0.75rem; color: var(--text-muted);"><i class="fa-solid fa-headset"></i> Recepce & Výdej vybavení</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="openAddTaskModal('Lucie Veselá')"><i class="fa-solid fa-plus"></i></button>
+              </div>
+
+              <div id="tasks-lucie">
+                <div class="task-entry">
+                  <div>
+                    <div style="font-weight: 600;"><i class="fa-solid fa-clock" style="color: #60a5fa;"></i> 17:15 - Příprava 25 podložek a kettlebellů</div>
+                    <div style="font-size: 0.75rem; color: var(--text-dim);">Vydání cvičebního náčiní pro trenéra Petra Kováře</div>
+                  </div>
+                  <span class="task-status-pill status-pending">Čeká</span>
+                </div>
+
+                <div class="task-entry">
+                  <div>
+                    <div style="font-weight: 600;"><i class="fa-solid fa-clock" style="color: #60a5fa;"></i> 21:00 - Denní uzávěrka pokladny a terminálu</div>
+                    <div style="font-size: 0.75rem; color: var(--text-dim);">Kontrola platební brány a hotovosti na recepci</div>
+                  </div>
+                  <span class="task-status-pill status-pending">Čeká</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= TAB 8: KALENDÁŘ PROBĚHLÝCH TRÉNINKŮ & ZÁPISY (ADMIN) ================= -->
+        <div class="view-content" id="tab-kalendar-historie">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h2 style="font-size: 1.4rem;">Archiv proběhlých tréninků & Zápisy</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">
+                Přehled proběhlých lekcí: <strong>co to bylo za trénink</strong>, <strong>kdo tam byl (jmenný seznam)</strong> a <strong>co se dělalo (zápis trenéra)</strong>.
+              </p>
+            </div>
+            <div>
+              <button class="btn btn-outline" onclick="showToast('Export celého archívu docházky do PDF / Excel vygenerován')">
+                <i class="fa-solid fa-file-arrow-down"></i> Exportovat docházku
+              </button>
+            </div>
+          </div>
+
+          <div class="history-calendar">
+            <div class="history-card" onclick="openTrainingDetailModal('hiit-yesterday')">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                <span style="font-size: 0.75rem; background: rgba(59,130,246,0.15); color: #60a5fa; padding: 2px 8px; border-radius: 4px;">
+                  <i class="fa-regular fa-calendar"></i> Včera (Úterý 17:30)
+                </span>
+                <span class="badge-diff diff-hard">Pokročilý</span>
+              </div>
+              <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">HIIT & Tabata Spalovač</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                Trenér: <strong>Mgr. Petr Kovář</strong> • Místo: Gym B
+              </p>
+              <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; margin-bottom: 0.75rem;">
+                <i class="fa-solid fa-users" style="color: #34d399;"></i> Účast: <strong>21 lidí</strong> (z 25 kapacita)
+              </div>
+              <div style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4;">
+                <em>"Kruhový trénink s kettly a švihadly, zaměření na výbušnost nohou a jádro..."</em>
+              </div>
+              <div style="margin-top: 0.75rem; color: #38bdf8; font-size: 0.8rem; font-weight: 600;">
+                Klikněte pro zobrazení jmen a zápisu <i class="fa-solid fa-arrow-right"></i>
+              </div>
+            </div>
+
+            <div class="history-card" onclick="openTrainingDetailModal('joga-sunday')">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                <span style="font-size: 0.75rem; background: rgba(16,185,129,0.15); color: #34d399; padding: 2px 8px; border-radius: 4px;">
+                  <i class="fa-regular fa-calendar"></i> Neděle 09:00
+                </span>
+                <span class="badge-diff diff-easy">Začátečník</span>
+              </div>
+              <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">Power Jóga & Dechová cvičení</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                Trenérka: <strong>Eliška Procházková</strong> • Zrcadlový sál
+              </p>
+              <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; margin-bottom: 0.75rem;">
+                <i class="fa-solid fa-users" style="color: #34d399;"></i> Účast: <strong>14 lidí</strong> (plno)
+              </div>
+              <div style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4;">
+                <em>"Uvolnění beder a hrudní páteře, nácvik hlubokého bráničního dechu a vedená relaxace..."</em>
+              </div>
+              <div style="margin-top: 0.75rem; color: #38bdf8; font-size: 0.8rem; font-weight: 600;">
+                Klikněte pro zobrazení jmen a zápisu <i class="fa-solid fa-arrow-right"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal 1: Detail hřiště -->
+  <div class="modal-overlay" id="courtModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalCourtTitle" style="font-size: 1.2rem;">Detail hřiště</h3>
+        <button class="modal-close-btn" onclick="closeModal('courtModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div style="width: 100%; height: 200px; border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 1rem;">
+          <img id="modalCourtImg" src="" alt="Sportoviště" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+
+        <h4 style="font-size: 1rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-medal" style="color: #60a5fa;"></i> Sporty, které se zde hrají:</h4>
+        <div id="modalSportsList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem;"></div>
+
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.9rem; font-weight: 600;">Cena rezervace:</span>
+            <span style="font-size: 1.25rem; font-weight: 700; color: #38bdf8;" id="modalPrice">450 Kč / hod</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+          <button class="btn btn-primary" style="flex: 1;" onclick="closeModal('courtModal'); showToast('Čas rezervace vybrán. Přesměrování na online platbu...');">
+            <i class="fa-solid fa-calendar-check"></i> Rezervovat termín
+          </button>
+          <button class="btn btn-outline" onclick="closeModal('courtModal')">Zavřít</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Rozklik sportu -->
+  <div class="modal-overlay" id="sportDetailModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="sportModalHeaderTitle" style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+          <i class="fa-solid fa-medal" style="color: #60a5fa;"></i> Detail sportu
+        </h3>
+        <button class="modal-close-btn" onclick="closeModal('sportDetailModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="sportModalDesc" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;"></p>
+
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; margin-bottom: 4px;">Forma provozování</div>
+          <div id="sportModalFormType" style="font-size: 1rem; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px;"></div>
+        </div>
+
+        <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-map-location-dot" style="color: #10b981;"></i> V jakých prostorách se dá sport provozovat:</h4>
+        <div id="sportModalCourtsList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem;"></div>
+
+        <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-user-tie" style="color: #c084fc;"></i> Trenéři, kteří tento sport vedou:</h4>
+        <div id="sportModalTrainersList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem;"></div>
+
+        <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-calendar-check" style="color: #f59e0b;"></i> Nejbližší vypsané tréninky na toto téma:</h4>
+        <div id="sportModalTrainingsList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem;"></div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button class="btn btn-outline" onclick="closeModal('sportDetailModal')">Zavřít detail sportu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Koupit permanentku -->
+  <div class="modal-overlay" id="passModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 1.2rem;"><i class="fa-solid fa-id-card" style="color: #c084fc;"></i> Koupit měsíční permanentku</h3>
+        <button class="modal-close-btn" onclick="closeModal('passModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="handleBuyPassSubmit(event)">
+          <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.25rem;">
+            <h4 id="passModalTrainingTitle" style="font-size: 1.1rem; color: #fff; margin-bottom: 4px;">Pravidelný trénink</h4>
+            <div id="passModalTrainerName" style="font-size: 0.85rem; color: #c084fc;">Trenér: ...</div>
+            <div id="passModalSchedule" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Pravidelný den: každou středu v 17:30</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Jméno a příjmení držitele permanentky</label>
+            <input type="text" class="form-control" id="passUserName" required value="Jan Novák">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">E-mail pro zaslání členského QR kódu</label>
+            <input type="email" class="form-control" required value="novak.jan@gmail.com">
+          </div>
+
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span style="font-size: 0.9rem;">Cena permanentky (4 lekce za měsíc):</span>
+              <span style="font-size: 1.3rem; font-weight: 700; color: #10b981;" id="passPriceDisplay">650 Kč</span>
+            </div>
+            <div style="font-size: 0.78rem; color: #34d399;">
+              <i class="fa-solid fa-sparkles"></i> Zvýhodněná cena + garantované místo na každé lekci!
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem;">
+            <button type="submit" class="btn btn-purple" style="flex: 1;">
+              <i class="fa-solid fa-credit-card"></i> Zaplatit permanentku online
+            </button>
+            <button type="button" class="btn btn-outline" onclick="closeModal('passModal')">Zrušit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Uživatel rezervuje vlastní trénink -->
+  <div class="modal-overlay" id="userCustomBookingModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 1.2rem;"><i class="fa-solid fa-calendar-plus" style="color: #3b82f6;"></i> Rezervace vlastního tréninku</h3>
+        <button class="modal-close-btn" onclick="closeModal('userCustomBookingModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Zarezervujte si prostor pro svůj soukromý či partový trénink. <strong>Žádost se odešle správci areálu ke schválení.</strong>
+        </p>
+        <form onsubmit="handleUserCustomBookingSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">Název vašeho tréninku / aktivity</label>
+            <input type="text" class="form-control" id="uBookTitle" required placeholder="např. Páteční fotbálek s kamarády">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Sportoviště</label>
+              <select class="form-control" id="uBookCourt">
+                <option>Hala A - Multifunkční palubovka</option>
+                <option>Hřiště s umělou trávou (UT)</option>
+                <option>Venkovní kurt 1 - Antuka</option>
+                <option>Zrcadlový sál & Gym B</option>
+                <option>Beachvolejbalové kurty</option>
+                <option>Badminton & Squash zóna</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Počet lidí (cca)</label>
+              <input type="number" class="form-control" id="uBookPeople" min="1" max="30" value="10" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Požadovaný den</label>
+              <select class="form-control" id="uBookDay">
+                <option>Pondělí</option>
+                <option>Úterý</option>
+                <option>Středa</option>
+                <option>Čtvrtek</option>
+                <option>Pátek</option>
+                <option>Sobota</option>
+                <option>Neděle</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Časový blok</label>
+              <input type="text" class="form-control" id="uBookTime" required value="18:00 - 19:30">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Jméno objednatele a kontakt</label>
+            <input type="text" class="form-control" id="uBookContact" required value="Jan Novák (tel: 777 123 456)">
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+              <i class="fa-solid fa-paper-plane"></i> Odeslat správci ke schválení
+            </button>
+            <button type="button" class="btn btn-outline" onclick="closeModal('userCustomBookingModal')">Zrušit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Trenér vypisuje trénink -->
+  <div class="modal-overlay" id="trainerCreateModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 1.2rem;"><i class="fa-solid fa-dumbbell" style="color: #a855f7;"></i> Vypsat nový trénink (Trenér)</h3>
+        <button class="modal-close-btn" onclick="closeModal('trainerCreateModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="handleCreateTraining(event)">
+          <div class="form-group">
+            <label class="form-label">Název tréninku / lekce</label>
+            <input type="text" class="form-control" id="trName" required placeholder="např. Kruhový trénink pro začátečníky">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Pravidelný den konání</label>
+              <select class="form-control" id="trDay">
+                <option>Středa</option>
+                <option>Pondělí</option>
+                <option>Úterý</option>
+                <option>Čtvrtek</option>
+                <option>Pátek</option>
+                <option>Sobota</option>
+                <option>Neděle</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stupeň náročnosti</label>
+              <select class="form-control" id="trDiff">
+                <option value="Začátečník">Začátečník</option>
+                <option value="Střední">Střední</option>
+                <option value="Pokročilý">Pokročilý</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Výběr sportoviště</label>
+              <select class="form-control" id="trCourt">
+                <option>Zrcadlový sál & Gym B</option>
+                <option>Hala A - Multifunkční palubovka</option>
+                <option>Venkovní kurt 1 - Antuka</option>
+                <option>Hřiště s umělou trávou (UT)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Kapacita účastníků</label>
+              <input type="number" class="form-control" id="trCapacity" min="1" max="30" value="15" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Cena za 1 lekci</label>
+              <input type="number" class="form-control" id="trPriceSingle" value="180" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cena měsíční permanentky (4 lekce)</label>
+              <input type="number" class="form-control" id="trPricePass" value="620" required>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-purple" style="flex: 1;">
+              <i class="fa-solid fa-paper-plane"></i> Odeslat ke schválení správci
+            </button>
+            <button type="button" class="btn btn-outline" onclick="closeModal('trainerCreateModal')">Zrušit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Přidělení úkolu zaměstnanci (Admin) -->
+  <div class="modal-overlay" id="addTaskModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 1.2rem;"><i class="fa-solid fa-tasks" style="color: #10b981;"></i> Zadat úkol zaměstnanci</h3>
+        <button class="modal-close-btn" onclick="closeModal('addTaskModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="handleAddTaskSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">Vyberte zaměstnance</label>
+            <select class="form-control" id="taskStaffSelect">
+              <option value="marie">Marie Novotná (Úklidový servis & hygiena)</option>
+              <option value="josef">Josef Kroupa (Správce ploch & technika)</option>
+              <option value="lucie">Lucie Veselá (Recepce & Vybavení)</option>
+            </select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Čas provedení úkolu</label>
+              <input type="time" class="form-control" id="taskTime" value="20:00" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Místo v areálu</label>
+              <select class="form-control" id="taskLocation">
+                <option value="Hala A">Hala A</option>
+                <option value="Zrcadlový sál">Zrcadlový sál</option>
+                <option value="Venkovní kurt 1">Venkovní kurt 1</option>
+                <option value="Hřiště s umělou trávou (UT)">Hřiště UT</option>
+                <option value="Sociální zařízení a toalety">Sociální zařízení</option>
+                <option value="Recepce">Recepce</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Název úkolu</label>
+            <input type="text" class="form-control" id="taskTitle" required value="Úklid Zrcadlového sálu po večerním tréninku">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Podrobné instrukce</label>
+            <textarea class="form-control" id="taskDetails" rows="3">Vytřít podlahu sálu a zkontrolovat úklid cvičebních pomůcek do skříně.</textarea>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-emerald" style="flex: 1;">
+              <i class="fa-solid fa-plus"></i> Uložit a odeslat zaměstnanci
+            </button>
+            <button type="button" class="btn btn-outline" onclick="closeModal('addTaskModal')">Zrušit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Detail proběhlého tréninku s docházkou a zápisem -->
+  <div class="modal-overlay" id="trainingDetailModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 1.2rem;" id="histModalTitle"><i class="fa-solid fa-clipboard-list" style="color: #3b82f6;"></i> Detail proběhlého tréninku</h3>
+        <button class="modal-close-btn" onclick="closeModal('trainingDetailModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Termín & Místo</div>
+              <div style="font-weight: 700;" id="histModalWhen">Včera 17:30 - 18:45 | Gym B</div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Vedení tréninku</div>
+              <div style="font-weight: 700;" id="histModalCoach">Mgr. Petr Kovář</div>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size: 1rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-users" style="color: #10b981;"></i> Prezenční listina - Kdo tam byl:</h4>
+        <div id="histModalParticipantsList" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.85rem; max-height: 140px; overflow-y: auto; margin-bottom: 1.25rem; line-height: 1.8;"></div>
+
+        <h4 style="font-size: 1rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-book-open" style="color: #f59e0b;"></i> Zápis trenéra - Co se na tréninku dělalo:</h4>
+        <div id="histModalLog" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 1.5rem;"></div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button class="btn btn-outline" onclick="closeModal('trainingDetailModal')">Zavřít detail</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastNotification">
+    <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1.2rem;"></i>
+    <span id="toastMessage">Akce byla úspěšně provedena!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: #fff;">
+        <i class="fa-solid fa-bolt" style="color: #3b82f6;"></i> SportFlow Reservation Systems &copy; 2026
+      </div>
+      <div>
+        Ukázková prezentace: permanentky, rozklik sportů, kalendář dnů, zaměstnanci s úkoly, schvalování & archiv docházky.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript logic -->
+  <script>
+    // State
+    let currentRole = 'user'; // 'user' | 'trainer' | 'admin'
+    let currentDevice = 'desktop';
+
+    // Master Trainings Data
+    const masterTrainings = [
+      {
+        id: 'hiit-wed',
+        title: 'Intenzivní kruhový trénink (HIIT)',
+        coach: 'Mgr. Petr Kovář',
+        day: 'Středa',
+        time: 'Každou středu 17:30 - 18:45',
+        court: 'Zrcadlový sál & Gym B',
+        diff: 'Pokročilý',
+        diffClass: 'diff-hard',
+        priceSingle: '200 Kč',
+        pricePass: '680 Kč',
+        enrolled: 16,
+        capacity: 25,
+        hasPass: true
+      },
+      {
+        id: 'joga-thu',
+        title: 'Ranní regenerační jóga & mobilita',
+        coach: 'Eliška Procházková',
+        day: 'Čtvrtek',
+        time: 'Každý čtvrtek 07:15 - 08:15',
+        court: 'Zrcadlový sál',
+        diff: 'Začátečník',
+        diffClass: 'diff-easy',
+        priceSingle: '170 Kč',
+        pricePass: '580 Kč',
+        enrolled: 9,
+        capacity: 15,
+        hasPass: true
+      },
+      {
+        id: 'tennis-sat',
+        title: 'Individuální technika tenisu (1-4 os.)',
+        coach: 'Radek Štěpánek st.',
+        day: 'Sobota',
+        time: 'Sobota 10:00 - 11:30',
+        court: 'Venkovní kurt 1 - Antuka',
+        diff: 'Střední',
+        diffClass: 'diff-medium',
+        priceSingle: '390 Kč',
+        pricePass: null,
+        enrolled: 3,
+        capacity: 4,
+        hasPass: false
+      },
+      {
+        id: 'bootcamp-wed',
+        title: 'Funkční Core & Břicho Express',
+        coach: 'Mgr. Petr Kovář',
+        day: 'Středa',
+        time: 'Každou středu 19:00 - 19:45',
+        court: 'Zrcadlový sál & Gym B',
+        diff: 'Střední',
+        diffClass: 'diff-medium',
+        priceSingle: '160 Kč',
+        pricePass: '540 Kč',
+        enrolled: 11,
+        capacity: 20,
+        hasPass: true
+      },
+      {
+        id: 'futsal-tue',
+        title: 'Večerní liga futsalu & taktická příprava',
+        coach: 'Martin Dvořák',
+        day: 'Úterý',
+        time: 'Úterý 19:30 - 21:00',
+        court: 'Hala A - Multifunkční palubovka',
+        diff: 'Střední',
+        diffClass: 'diff-medium',
+        priceSingle: '150 Kč',
+        pricePass: '500 Kč',
+        enrolled: 14,
+        capacity: 18,
+        hasPass: true
+      },
+      {
+        id: 'kravmaga-tue',
+        title: 'Sebeobrana Krav Maga & kondice',
+        coach: 'Roman Křížek',
+        day: 'Úterý',
+        time: 'Úterý 18:00 - 19:15',
+        court: 'Zrcadlový sál',
+        diff: 'Začátečník',
+        diffClass: 'diff-easy',
+        priceSingle: '190 Kč',
+        pricePass: '650 Kč',
+        enrolled: 8,
+        capacity: 16,
+        hasPass: true
+      },
+      {
+        id: 'pilates-mon',
+        title: 'Zdravotní Pilates pro zdravá záda',
+        coach: 'Eliška Procházková',
+        day: 'Pondělí',
+        time: 'Pondělí 17:30 - 18:30',
+        court: 'Zrcadlový sál',
+        diff: 'Začátečník',
+        diffClass: 'diff-easy',
+        priceSingle: '180 Kč',
+        pricePass: '600 Kč',
+        enrolled: 12,
+        capacity: 15,
+        hasPass: true
+      },
+      {
+        id: 'fotbal-fri',
+        title: 'Fotbalová střelba & herní model',
+        coach: 'Martin Dvořák',
+        day: 'Pátek',
+        time: 'Pátek 16:30 - 18:00',
+        court: 'Hřiště s umělou trávou (UT)',
+        diff: 'Střední',
+        diffClass: 'diff-medium',
+        priceSingle: '160 Kč',
+        pricePass: '540 Kč',
+        enrolled: 18,
+        capacity: 22,
+        hasPass: true
+      }
+    ];
+
+    // Sports Catalog Data for Drilldown
+    const sportsCatalogDetailed = [
+      {
+        id: 'tenis',
+        name: 'Tenis (Dvouhra & Čtyřhra)',
+        icon: 'fa-table-tennis-paddle-ball',
+        desc: 'Klasický raketový sport na antuce pro 2 až 4 hráče.',
+        form: 'Individuální (1 na 1) i Kolektivní / debly (2 až 4 hráči)',
+        courts: ['Venkovní kurt 1 - Antuka (240 Kč/h)', 'Venkovní kurt 2 - Antuka (240 Kč/h)'],
+        trainers: ['Radek Štěpánek st. (I. trenérská třída ČTS)'],
+        trainings: [
+          { title: 'Individuální technika tenisu (1-4 os.)', time: 'Sobota 10:00 - 11:30', coach: 'Radek Štěpánek', price: '390 Kč', court: 'Venkovní kurt 1' }
+        ]
+      },
+      {
+        id: 'kruhovy-hiit',
+        name: 'Kruhový trénink & HIIT',
+        icon: 'fa-fire',
+        desc: 'Vysoko-intenzivní intervalový trénink zaměřený na sílu, výbušnost a spalování.',
+        form: 'Kolektivní skupinové lekce (10 až 25 osob) i Individuální vedený trénink',
+        courts: ['Zrcadlový sál & Gym B (350 Kč/h)'],
+        trainers: ['Mgr. Petr Kovář (Kondiční trenér FTVS UK)'],
+        trainings: [
+          { title: 'Intenzivní kruhový trénink (HIIT)', time: 'Každou středu 17:30 - 18:45', coach: 'Petr Kovář', price: '200 Kč (nebo permanentka 680 Kč/měs)', court: 'Gym B' },
+          { title: 'Funkční Core & Břicho Express', time: 'Každou středu 19:00 - 19:45', coach: 'Petr Kovář', price: '160 Kč', court: 'Gym B' }
+        ]
+      },
+      {
+        id: 'joga',
+        name: 'Jóga & Pilates',
+        icon: 'fa-spa',
+        desc: 'Cvičení pro flexibilitu, správné držení těla a zklidnění mysli.',
+        form: 'Skupinové lekce (8 až 20 osob) i Individuální fyzioterapeutické lekce',
+        courts: ['Zrcadlový sál & Gym B (350 Kč/h)'],
+        trainers: ['Eliška Procházková (Yoga Alliance RYT 500)'],
+        trainings: [
+          { title: 'Ranní regenerační jóga & mobilita', time: 'Každý čtvrtek 07:15 - 08:15', coach: 'Eliška Procházková', price: '170 Kč (permanentka 580 Kč/měs)', court: 'Zrcadlový sál' }
+        ]
+      },
+      {
+        id: 'fotbal',
+        name: 'Fotbal & Malá kopaná',
+        icon: 'fa-futbol',
+        desc: 'Kolektivní hra na umělé trávě i na parketách v hale.',
+        form: 'Kolektivní sport (týmy 5v5 až 11v11, 10 až 22 osob)',
+        courts: ['Hřiště s umělou trávou UT 3G (490 Kč/h)', 'Hala A - Multifunkční palubovka (450 Kč/h)'],
+        trainers: ['Martin Dvořák (UEFA A licence)'],
+        trainings: [
+          { title: 'Večerní liga futsalu', time: 'Úterý 19:30 - 21:00', coach: 'Martin Dvořák', price: '150 Kč', court: 'Hala A' }
+        ]
+      },
+      {
+        id: 'volejbal',
+        name: 'Volejbal & Beachvolejbal',
+        icon: 'fa-volleyball',
+        desc: 'Halový šestkový volejbal i plážový volejbal na jemném písku.',
+        form: 'Kolektivní: Beach (2 na 2, 4 hráči), Šestky (6 na 6, 12 hráčů)',
+        courts: ['Beachvolejbalové kurty 1 a 2 (280 Kč/h)', 'Hala A (450 Kč/h)'],
+        trainers: ['Karel Vlček (Extraligový trenér)'],
+        trainings: [
+          { title: 'Mixový volejbal - otevřená herní skupina', time: 'Neděle 18:00 - 20:00', coach: 'Karel Vlček', price: '130 Kč', court: 'Hala A' }
+        ]
+      },
+      {
+        id: 'badminton',
+        name: 'Badminton & Squash',
+        icon: 'fa-feather',
+        desc: 'Bleskové raketové sporty testující postřeh a kardio.',
+        form: 'Individuální (1v1) i Čtyřhra (2v2)',
+        courts: ['Badminton & Squash zóna (220 Kč/h)'],
+        trainers: ['Ing. Simona Černá (Český badmintonový svaz)'],
+        trainings: [
+          { title: 'Zdokonalovací kurz badmintonu', time: 'Pondělí 19:00 - 20:30', coach: 'Simona Černá', price: '210 Kč', court: 'Badminton hala' }
+        ]
+      }
+    ];
+
+    // Courts detail mapping
+    const courtDetails = {
+      'Hala A - Multifunkční palubovka': {
+        img: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=900&auto=format&fit=crop&q=80',
+        price: '450 Kč / hod',
+        sports: [
+          { name: 'Volejbal', desc: 'Certifikovaná síť, sloupky a míče v ceně.', icon: 'fa-volleyball' },
+          { name: 'Basketbal', desc: 'Odpružené koše, standard FIBA.', icon: 'fa-basketball' },
+          { name: 'Futsal', desc: 'Oficiální branky 3x2 m se sítěmi.', icon: 'fa-futbol' }
+        ]
+      },
+      'Venkovní kurt 1 - Antuka': {
+        img: 'https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=900&auto=format&fit=crop&q=80',
+        price: '240 Kč / hod',
+        sports: [
+          { name: 'Tenis (Dvouhra i Čtyřhra)', desc: 'Kvalitní červená antuka s večerním osvětlením.', icon: 'fa-table-tennis-paddle-ball' },
+          { name: 'Nohejbal', desc: 'Snížitelná síť pro dvojice a trojice.', icon: 'fa-futbol' }
+        ]
+      },
+      'Hřiště s umělou trávou (UT)': {
+        img: 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=900&auto=format&fit=crop&q=80',
+        price: '490 Kč / hod plocha',
+        sports: [
+          { name: 'Malá i velká kopaná', desc: '3G certifikovaný povrch FIFA.', icon: 'fa-futbol' },
+          { name: 'Ragby & Lacrosse', desc: 'Branky a kužely k dispozici.', icon: 'fa-baseball-bat-ball' }
+        ]
+      },
+      'Zrcadlový sál & Gym B': {
+        img: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=900&auto=format&fit=crop&q=80',
+        price: '350 Kč / hod',
+        sports: [
+          { name: 'Jóga, Power Jóga & Pilates', desc: 'Podložky, bloky a popruhy.', icon: 'fa-spa' },
+          { name: 'Kruhový trénink & HIIT', desc: 'Kettlebelly, švihadla a TRX.', icon: 'fa-fire' }
+        ]
+      },
+      'Beachvolejbalové kurty (2x)': {
+        img: 'https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?w=900&auto=format&fit=crop&q=80',
+        price: '280 Kč / hod za 1 kurt',
+        sports: [
+          { name: 'Plážový volejbal (Beachvolejbal)', desc: 'Jemný křemičitý bílý písek.', icon: 'fa-volleyball' }
+        ]
+      },
+      'Badminton & Squash zóna': {
+        img: 'https://images.unsplash.com/photo-1599474924187-334a4ae5bd3c?w=900&auto=format&fit=crop&q=80',
+        price: '220 Kč / hod',
+        sports: [
+          { name: 'Badminton (4 kurty)', desc: 'Taraflex povrch s neoslňujícími LED světly.', icon: 'fa-feather' },
+          { name: 'Squash (2 kurty)', desc: 'Klimatizované ASB boxy.', icon: 'fa-table-tennis-paddle-ball' }
+        ]
+      }
+    };
+
+    // Past Training Archive Data
+    const pastTrainingLogs = {
+      'hiit-yesterday': {
+        title: 'HIIT & Tabata Spalovač (Včera)',
+        when: 'Včera (Úterý) 17:30 - 18:45 | Zrcadlový sál & Gym B',
+        coach: 'Mgr. Petr Kovář',
+        participants: [
+          'Jan Novák (Zákazník)', 'Tomáš Dvořák', 'Lukáš Mareš', 'Karolína Šedá', 'Marek Svoboda',
+          'Petra Černá', 'Michal Urban', 'Jiří Veselý', 'David Horák', 'Barbora Němcová',
+          'Vojtěch Král', 'Simona Pospíšilová', 'Ondřej Janda', 'Filip Marek', 'Monika Vlčková',
+          'Radek Kučera', 'Zuzana Malá', 'Jakub Beneš', 'Eva Holubová', 'Adam Sedláček', 'Tereza Křížová'
+        ],
+        log: 'Zaměření tréninku: Výbušná síla a intervalové kardio 40s práce / 20s odpočinek. 5 stanovišť: 1) Kettlebell swingy, 2) Rychlostní švihadlo, 3) Angličáky s výskokem na bednu, 4) Slam ball hody o zem, 5) TRX přítahy. Všech 21 účastníků dokončilo 4 kompletní kola.'
+      },
+      'joga-sunday': {
+        title: 'Power Jóga & Dechová cvičení',
+        when: 'Neděle 09:00 - 10:15 | Zrcadlový sál',
+        coach: 'Eliška Procházková',
+        participants: [
+          'Jan Novák', 'Alena Králová', 'Kateřina Bílá', 'Martina Pokorná', 'Veronika Štěpánková',
+          'Jana Moravcová', 'Pavla Doležalová', 'Radka Vondrová', 'Lucie Čechová', 'Zdeněk Kubeš'
+        ],
+        log: 'Lekce byla zaměřena na posílení hlubokého stabilizačního systému páteře. Série pozdravů slunci, bojovníci I-III a dechové techniky pranajámy.'
+      }
+    };
+
+    // Render Trainings List (Trainer sees ONLY their own)
+    function renderTrainingsList() {
+      const container = document.getElementById('trainingListContainer');
+      const heading = document.getElementById('trainingsHeading');
+      const subheading = document.getElementById('trainingsSubheading');
+      container.innerHTML = '';
+
+      let list = masterTrainings;
+      if (currentRole === 'trainer') {
+        list = masterTrainings.filter(t => t.coach.includes('Petr Kovář'));
+        heading.innerText = 'Moje vypsané lekce (Trenér: Mgr. Petr Kovář)';
+        subheading.innerText = 'Zde vidíte POUZE SVÉ VLASTNÍ lekce a přihlášené účastníky.';
+      } else {
+        heading.innerText = 'Všechny tréninky a vedené lekce';
+        subheading.innerText = 'Možnost jednorázového vstupu nebo zakoupení měsíční permanentky na pravidelné lekce.';
+      }
+
+      list.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'training-item';
+        item.innerHTML = `
+          <div class="training-info">
+            <div class="training-icon-box">
+              <i class="fa-solid ${t.title.includes('jóga') ? 'fa-spa' : t.title.includes('tenis') ? 'fa-table-tennis-paddle-ball' : t.title.includes('fotbal') || t.title.includes('futsal') ? 'fa-futbol' : 'fa-fire'}"></i>
+            </div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; flex-wrap: wrap;">
+                <h4 style="font-size: 1.05rem;">${t.title}</h4>
+                <span class="badge-diff ${t.diffClass}">${t.diff}</span>
+                ${t.hasPass ? '<span class="pass-badge"><i class="fa-solid fa-repeat"></i> Měsíční permanentka dostupná</span>' : ''}
+              </div>
+              <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; gap: 1rem; flex-wrap: wrap;">
+                <span><i class="fa-regular fa-clock"></i> ${t.time}</span>
+                <span><i class="fa-solid fa-location-dot"></i> ${t.court}</span>
+                <span><i class="fa-solid fa-user-tie"></i> Trenér: ${t.coach}</span>
+              </div>
+              <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.4rem;">
+                Obsazeno <strong>${t.enrolled} / ${t.capacity} účastníků</strong>.
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="text-align: right; min-width: 100px;">
+              <div style="font-size: 1.15rem; font-weight: 700; color: #10b981;">${t.priceSingle} <span style="font-size: 0.75rem; font-weight: normal; color: var(--text-dim);">/ lekce</span></div>
+              ${t.hasPass ? `<div style="font-size: 0.8rem; font-weight: 600; color: #c084fc;">nebo ${t.pricePass} / měsíc</div>` : ''}
+            </div>
+            
+            ${currentRole !== 'trainer' ? `
+              <button class="btn btn-primary" onclick="openSingleTicketModal('${t.title}', '${t.coach}', '${t.priceSingle}')">
+                <i class="fa-solid fa-ticket"></i> Jednorázově
+              </button>
+              ${t.hasPass ? `
+                <button class="btn btn-purple" onclick="openPassModal('${t.title}', '${t.coach}', '${t.time}', '${t.pricePass}')">
+                  <i class="fa-solid fa-id-card"></i> Koupit permanentku
+                </button>
+              ` : ''}
+            ` : `
+              <button class="btn btn-outline btn-sm" onclick="showToast('Otevřena prezenční listina účastníků lekce ${t.title}')">
+                <i class="fa-solid fa-users"></i> Účastníci (${t.enrolled})
+              </button>
+            `}
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // Calendar Day Picker Logic (ALL lessons for selected day)
+    function selectCalendarDay(dayName, cardElem) {
+      document.querySelectorAll('.cal-day-card').forEach(c => c.classList.remove('selected-day'));
+      if(cardElem) cardElem.classList.add('selected-day');
+
+      document.getElementById('selectedDayTitle').innerText = `Rozvrh lekcí pro: ${dayName}`;
+      
+      const dayMatches = masterTrainings.filter(t => t.day.toLowerCase() === dayName.toLowerCase());
+      document.getElementById('selectedDayCountBadge').innerText = `Celkem ${dayMatches.length} lekce v areálu`;
+
+      const listContainer = document.getElementById('dayTrainingsResultList');
+      listContainer.innerHTML = '';
+
+      if (dayMatches.length === 0) {
+        listContainer.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem; padding: 1rem 0;">Tento den nejsou vypsané žádné pravidelné lekce. Všechna hřiště jsou volná pro individuální rezervaci.</div>`;
+        return;
+      }
+
+      dayMatches.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'training-item';
+        item.style.marginBottom = '0.75rem';
+        item.innerHTML = `
+          <div class="training-info">
+            <div class="training-icon-box" style="background: rgba(59,130,246,0.15); color: #60a5fa;">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2px;">
+                <h4 style="font-size: 1rem;">${t.title}</h4>
+                <span class="badge-diff ${t.diffClass}">${t.diff}</span>
+                ${t.hasPass ? '<span class="pass-badge">Lze na permanentku</span>' : ''}
+              </div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">
+                ${t.time} • Místo: <strong>${t.court}</strong> • Trenér: <strong>${t.coach}</strong>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span style="font-weight: 700; color: #10b981;">${t.priceSingle}</span>
+            <button class="btn btn-primary btn-sm" onclick="openSingleTicketModal('${t.title}', '${t.coach}', '${t.priceSingle}')">
+              Zapsat se
+            </button>
+            ${t.hasPass ? `
+              <button class="btn btn-purple btn-sm" onclick="openPassModal('${t.title}', '${t.coach}', '${t.time}', '${t.pricePass}')">
+                Permanentka
+              </button>
+            ` : ''}
+          </div>
+        `;
+        listContainer.appendChild(item);
+      });
+    }
+
+    // Role Switcher Handler
+    function switchRole(role) {
+      currentRole = role;
+
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.role === role);
+      });
+
+      const roleIndicator = document.getElementById('roleIndicator');
+      const roleBanner = document.getElementById('roleBanner');
+      const bannerTitle = document.getElementById('bannerTitle');
+      const bannerText = document.getElementById('bannerText');
+      const bannerActionSlot = document.getElementById('bannerActionSlot');
+      const avatarLetter = document.getElementById('avatarLetter');
+      const profileName = document.getElementById('profileName');
+      const profileRole = document.getElementById('profileRole');
+      const adminSpecialTab = document.getElementById('adminSpecialTab');
+      const adminStaffTab = document.getElementById('adminStaffTab');
+      const adminHistoryTab = document.getElementById('adminHistoryTab');
+      const userHistoryTab = document.getElementById('userHistoryTab');
+      const trainerActionHeader = document.getElementById('trainerActionHeader');
+
+      roleBanner.className = 'role-banner';
+
+      if (role === 'user') {
+        roleIndicator.innerHTML = 'Aktivní pohled: <strong style="color: #60a5fa;">Běžný návštěvník / Uživatel</strong>';
+        roleBanner.classList.add('banner-user');
+        bannerTitle.innerText = 'Pohled: Běžný uživatel';
+        bannerText.innerText = 'Můžete si zarezervovat hřiště, koupit měsíční permanentku na pravidelné lekce nebo si zarezervovat vlastní trénink, který schválí správce.';
+        avatarLetter.innerText = 'U';
+        avatarLetter.style.background = 'linear-gradient(135deg, #3b82f6, #1d4ed8)';
+        profileName.innerText = 'Jan Novák';
+        profileRole.innerText = 'Návštěvník / Zákazník';
+
+        adminSpecialTab.style.display = 'none';
+        adminStaffTab.style.display = 'none';
+        adminHistoryTab.style.display = 'none';
+        userHistoryTab.style.display = 'inline-flex';
+        trainerActionHeader.innerHTML = '';
+
+        bannerActionSlot.innerHTML = `
+          <button class="btn btn-primary" style="font-size: 0.8rem;" onclick="openUserCustomBookingModal()">
+            <i class="fa-solid fa-plus-circle"></i> Zarezervovat vlastní trénink
+          </button>
+        `;
+      } 
+      else if (role === 'trainer') {
+        roleIndicator.innerHTML = 'Aktivní pohled: <strong style="color: #c084fc;">Trenér (Mgr. Petr Kovář)</strong>';
+        roleBanner.classList.add('banner-trainer');
+        bannerTitle.innerText = 'Pohled: Trenér sportoviště';
+        bannerText.innerText = 'V přehledu vidíte POUZE SVÉ VLASTNÍ LEKCE. Můžete vypsat nový trénink (jednorázový i s permanentkou), který se odešle správci ke schválení.';
+        avatarLetter.innerText = 'T';
+        avatarLetter.style.background = 'linear-gradient(135deg, #8b5cf6, #6d28d9)';
+        profileName.innerText = 'Mgr. Petr Kovář';
+        profileRole.innerText = 'Kondiční trenér (pouze moje lekce)';
+
+        adminSpecialTab.style.display = 'none';
+        adminStaffTab.style.display = 'none';
+        adminHistoryTab.style.display = 'none';
+        userHistoryTab.style.display = 'none';
+
+        trainerActionHeader.innerHTML = `
+          <button class="btn btn-purple" onclick="openTrainerModal()">
+            <i class="fa-solid fa-plus"></i> Vypsat nový trénink (ke schválení)
+          </button>
+        `;
+
+        bannerActionSlot.innerHTML = `
+          <button class="btn btn-purple" style="font-size: 0.8rem;" onclick="openTrainerModal()">
+            <i class="fa-solid fa-plus"></i> Vypsat trénink
+          </button>
+        `;
+      } 
+      else if (role === 'admin') {
+        roleIndicator.innerHTML = 'Aktivní pohled: <strong style="color: #34d399;">Správce areálu (Administrátor)</strong>';
+        roleBanner.classList.add('banner-admin');
+        bannerTitle.innerText = 'Pohled: Administrátor areálu';
+        bannerText.innerText = 'Schvalujete nové tréninky zadané trenéry i rezervace vlastních tréninků od uživatelů. Zde zadáváte úkoly zaměstnancům a nahlížíte do archívu tréninků.';
+        avatarLetter.innerText = 'A';
+        avatarLetter.style.background = 'linear-gradient(135deg, #10b981, #047857)';
+        profileName.innerText = 'Ing. Michal Kříž';
+        profileRole.innerText = 'Hlavní správce sportovišť';
+
+        adminSpecialTab.style.display = 'inline-flex';
+        adminStaffTab.style.display = 'inline-flex';
+        adminHistoryTab.style.display = 'inline-flex';
+        userHistoryTab.style.display = 'none';
+        trainerActionHeader.innerHTML = '';
+
+        bannerActionSlot.innerHTML = `
+          <button class="btn btn-emerald" style="font-size: 0.8rem;" onclick="showAppTab('sprava', document.getElementById('adminSpecialTab'))">
+            <i class="fa-solid fa-bell"></i> Čekající žádosti ke schválení
+          </button>
+        `;
+      }
+
+      renderTrainingsList();
+      showToast(`Režim zobrazení: ${role === 'user' ? 'Uživatel' : role === 'trainer' ? 'Trenér (pouze své lekce)' : 'Správce (Schvalování, personál & archiv)'}`);
+    }
+
+    // Set simulator device
+    function setDevice(device, btn) {
+      currentDevice = device;
+      document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const frame = document.getElementById('mockupFrame');
+      frame.className = `mockup-frame device-${device}`;
+      showToast(`Zobrazení: ${device === 'desktop' ? 'PC' : device === 'tablet' ? 'Tablet' : 'Mobil'}`);
+    }
+
+    // App Navigation Tabs
+    function showAppTab(tabId, btn) {
+      document.querySelectorAll('.app-nav-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      if(btn) btn.classList.add('active');
+
+      document.querySelectorAll('.view-content').forEach(view => {
+        view.classList.remove('active-view');
+      });
+
+      const target = document.getElementById('tab-' + tabId);
+      if(target) target.classList.add('active-view');
+    }
+
+    // Court Detail Modal
+    function openCourtModal(courtName) {
+      const data = courtDetails[courtName];
+      if(!data) return;
+
+      document.getElementById('modalCourtTitle').innerText = courtName;
+      document.getElementById('modalCourtImg').src = data.img;
+      document.getElementById('modalPrice').innerText = data.price;
+
+      const sportsContainer = document.getElementById('modalSportsList');
+      sportsContainer.innerHTML = '';
+
+      data.sports.forEach(s => {
+        const item = document.createElement('div');
+        item.style.cssText = 'background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 8px 12px; border-radius: 8px; display: flex; align-items: flex-start; gap: 10px;';
+        item.innerHTML = `
+          <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(59,130,246,0.15); color: #60a5fa; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <i class="fa-solid ${s.icon}"></i>
+          </div>
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem; color: #fff;">${s.name}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">${s.desc}</div>
+          </div>
+        `;
+        sportsContainer.appendChild(item);
+      });
+
+      document.getElementById('courtModal').classList.add('open');
+    }
+
+    // Render interactive sports catalog
+    function renderSportsCatalog() {
+      const container = document.getElementById('sportsInteractiveCatalog');
+      if(!container) return;
+      container.innerHTML = '';
+
+      sportsCatalogDetailed.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.onclick = () => openSportDetailModal(s.id);
+        card.innerHTML = `
+          <div class="card-body">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+              <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(59,130,246,0.15); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                <i class="fa-solid ${s.icon}"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700;">${s.name}</h3>
+                <span style="font-size: 0.75rem; color: #38bdf8; font-weight: 600;">Rozkliknout detail sportu →</span>
+              </div>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">${s.desc}</p>
+            <div style="margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border-color); font-size: 0.75rem; color: var(--text-dim); display: flex; justify-content: space-between;">
+              <span><i class="fa-solid fa-user-tie"></i> ${s.trainers.length} trenéři</span>
+              <span><i class="fa-solid fa-calendar-days"></i> ${s.trainings.length} lekce</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Sport Detail Modal
+    function openSportDetailModal(sportId) {
+      const sport = sportsCatalogDetailed.find(s => s.id === sportId);
+      if(!sport) return;
+
+      document.getElementById('sportModalHeaderTitle').innerHTML = `
+        <i class="fa-solid ${sport.icon}" style="color: #60a5fa;"></i> ${sport.name}
+      `;
+      document.getElementById('sportModalDesc').innerText = sport.desc;
+      document.getElementById('sportModalFormType').innerHTML = `<i class="fa-solid fa-users-line"></i> ${sport.form}`;
+
+      const courtsContainer = document.getElementById('sportModalCourtsList');
+      courtsContainer.innerHTML = '';
+      sport.courts.forEach(courtName => {
+        const item = document.createElement('div');
+        item.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; color: #fff;';
+        item.innerHTML = `<i class="fa-solid fa-location-dot" style="color: #60a5fa; margin-right: 6px;"></i> ${courtName}`;
+        courtsContainer.appendChild(item);
+      });
+
+      const trainersContainer = document.getElementById('sportModalTrainersList');
+      trainersContainer.innerHTML = '';
+      sport.trainers.forEach(t => {
+        const item = document.createElement('div');
+        item.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; color: #c084fc; font-weight: 600;';
+        item.innerHTML = `<i class="fa-solid fa-user-tie" style="margin-right: 6px;"></i> ${t}`;
+        trainersContainer.appendChild(item);
+      });
+
+      const trainingsContainer = document.getElementById('sportModalTrainingsList');
+      trainingsContainer.innerHTML = '';
+      sport.trainings.forEach(tr => {
+        const item = document.createElement('div');
+        item.style.cssText = 'background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25); padding: 10px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.85rem;';
+        item.innerHTML = `
+          <div>
+            <div style="font-weight: 700; color: #fff;">${tr.title}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> ${tr.time} • Trenér: ${tr.coach}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="closeModal('sportDetailModal'); openSingleTicketModal('${tr.title}', '${tr.coach}', '${tr.price}')">
+            Zapsat se (${tr.price})
+          </button>
+        `;
+        trainingsContainer.appendChild(item);
+      });
+
+      document.getElementById('sportDetailModal').classList.add('open');
+    }
+
+    // Buy Monthly Pass Modal
+    let activePassTitle = '';
+    let activePassPrice = '';
+    function openPassModal(title, coach, time, passPrice) {
+      activePassTitle = title;
+      activePassPrice = passPrice;
+
+      document.getElementById('passModalTrainingTitle').innerText = title;
+      document.getElementById('passModalTrainerName').innerText = `Trenér: ${coach}`;
+      document.getElementById('passModalSchedule').innerText = `Čas a frekvence: ${time}`;
+      document.getElementById('passPriceDisplay').innerText = passPrice;
+      document.getElementById('passModal').classList.add('open');
+    }
+
+    function handleBuyPassSubmit(e) {
+      e.preventDefault();
+      const userName = document.getElementById('passUserName').value;
+      closeModal('passModal');
+
+      const container = document.getElementById('userReservationsContainer');
+      const passCard = document.createElement('div');
+      passCard.className = 'training-item';
+      passCard.style.borderLeft = '4px solid #8b5cf6';
+      passCard.innerHTML = `
+        <div class="training-info">
+          <div class="training-icon-box" style="background: rgba(139, 92, 246, 0.15); color: #c084fc;">
+            <i class="fa-solid fa-id-card"></i>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; flex-wrap: wrap;">
+              <h4 style="font-size: 1.05rem;">Měsíční permanentka: ${activePassTitle}</h4>
+              <span class="pass-badge">Měsíční permanentka (4 vstupy)</span>
+              <span class="payment-badge"><i class="fa-solid fa-check"></i> Uhrazeno online (${activePassPrice})</span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">
+              Držitel: <strong>${userName}</strong> • Platnost 30 dní od zakoupení.
+            </div>
+          </div>
+        </div>
+        <div>
+          <button class="btn btn-outline btn-sm" onclick="showToast('Členský QR kód permanentky zobrazen')">
+            <i class="fa-solid fa-qrcode"></i> Kód permanentky
+          </button>
+        </div>
+      `;
+      container.prepend(passCard);
+
+      showToast(`Měsíční permanentka na "${activePassTitle}" byla úspěšně zakoupena online!`);
+      showAppTab('moje-rezervace', document.getElementById('userHistoryTab'));
+    }
+
+    // Single ticket modal mock
+    function openSingleTicketModal(title, coach, price) {
+      showToast(`Přihlášeno na lekci "${title}" za ${price}. Platba proběhla online!`);
+      const container = document.getElementById('userReservationsContainer');
+      const ticketCard = document.createElement('div');
+      ticketCard.className = 'training-item';
+      ticketCard.style.borderLeft = '4px solid #3b82f6';
+      ticketCard.innerHTML = `
+        <div class="training-info">
+          <div class="training-icon-box" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">
+            <i class="fa-solid fa-ticket"></i>
+          </div>
+          <div>
+            <h4 style="font-size: 1.05rem;">${title}</h4>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Trenér: ${coach} • Jednorázový vstup (${price})</div>
+          </div>
+        </div>
+        <span class="payment-badge"><i class="fa-solid fa-check"></i> Zaplaceno</span>
+      `;
+      container.prepend(ticketCard);
+    }
+
+    // User Custom Booking
+    function openUserCustomBookingModal() {
+      document.getElementById('userCustomBookingModal').classList.add('open');
+    }
+
+    function handleUserCustomBookingSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('uBookTitle').value;
+      const court = document.getElementById('uBookCourt').value;
+      const people = document.getElementById('uBookPeople').value;
+      const day = document.getElementById('uBookDay').value;
+      const time = document.getElementById('uBookTime').value;
+      const contact = document.getElementById('uBookContact').value;
+
+      closeModal('userCustomBookingModal');
+
+      const adminContainer = document.getElementById('adminPendingRequestsContainer');
+      const newReq = document.createElement('div');
+      const reqId = 'user-req-' + Date.now();
+      newReq.id = reqId;
+      newReq.className = 'task-entry';
+      newReq.style.cssText = 'background: var(--bg-card); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;';
+      newReq.innerHTML = `
+        <div>
+          <div style="font-weight: 700; font-size: 1rem; color: #60a5fa;">${title} (${day} ${time})</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">
+            Žadatel: <strong>Běžný uživatel (${contact})</strong> • Hřiště: ${court} • Počet lidí: ${people}
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-emerald btn-sm" onclick="approveRequest('${reqId}', 'Vlastní trénink uživatele byl schválen!')">
+            <i class="fa-solid fa-check"></i> Schválit rezervaci
+          </button>
+          <button class="btn btn-rose btn-sm" onclick="rejectRequest('${reqId}')">
+            <i class="fa-solid fa-xmark"></i> Zamítnout
+          </button>
+        </div>
+      `;
+      adminContainer.prepend(newReq);
+
+      const userContainer = document.getElementById('userReservationsContainer');
+      const userPendingCard = document.createElement('div');
+      userPendingCard.className = 'training-item';
+      userPendingCard.style.borderLeft = '4px solid #f59e0b';
+      userPendingCard.innerHTML = `
+        <div class="training-info">
+          <div class="training-icon-box" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2px;">
+              <h4 style="font-size: 1.05rem;">${title}</h4>
+              <span class="badge-diff diff-medium">Čeká na schválení správcem</span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">
+              Termín: ${day} ${time} • Místo: ${court} (${people} osob)
+            </div>
+          </div>
+        </div>
+        <span style="font-size: 0.8rem; color: #fbbf24;"><i class="fa-solid fa-hourglass-half"></i> Odesláno správci</span>
+      `;
+      userContainer.prepend(userPendingCard);
+
+      showToast(`Váš trénink byl odeslán správci ke schválení!`);
+    }
+
+    // Trainer creates training
+    function openTrainerModal() {
+      document.getElementById('trainerCreateModal').classList.add('open');
+    }
+
+    function handleCreateTraining(e) {
+      e.preventDefault();
+      const title = document.getElementById('trName').value;
+      const day = document.getElementById('trDay').value;
+      const court = document.getElementById('trCourt').value;
+      const capacity = document.getElementById('trCapacity').value;
+      const pSingle = document.getElementById('trPriceSingle').value;
+      const pPass = document.getElementById('trPricePass').value;
+
+      closeModal('trainerCreateModal');
+
+      const adminContainer = document.getElementById('adminPendingRequestsContainer');
+      const reqId = 'trainer-req-' + Date.now();
+      const newReq = document.createElement('div');
+      newReq.id = reqId;
+      newReq.className = 'task-entry';
+      newReq.style.cssText = 'background: var(--bg-card); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;';
+      newReq.innerHTML = `
+        <div>
+          <div style="font-weight: 700; font-size: 1rem; color: #c084fc;">${title} (${day})</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">
+            Žadatel: <strong>Trenér Mgr. Petr Kovář</strong> • Hřiště: ${court} • Kapacita: ${capacity} • Cena: ${pSingle} Kč (permanentka: ${pPass} Kč)
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-emerald btn-sm" onclick="approveRequest('${reqId}', 'Trénink trenéra Petra Kováře byl schválen!')">
+            <i class="fa-solid fa-check"></i> Schválit
+          </button>
+          <button class="btn btn-rose btn-sm" onclick="rejectRequest('${reqId}')">
+            <i class="fa-solid fa-xmark"></i> Zamítnout
+          </button>
+        </div>
+      `;
+      adminContainer.prepend(newReq);
+
+      showToast(`Trénink "${title}" byl odeslán správci areálu ke schválení!`);
+    }
+
+    // Staff Task Assignment
+    function openAddTaskModal(preselectedEmployee) {
+      if(preselectedEmployee && preselectedEmployee.includes('Marie')) {
+        document.getElementById('taskStaffSelect').value = 'marie';
+      } else if(preselectedEmployee && preselectedEmployee.includes('Josef')) {
+        document.getElementById('taskStaffSelect').value = 'josef';
+      } else if(preselectedEmployee && preselectedEmployee.includes('Lucie')) {
+        document.getElementById('taskStaffSelect').value = 'lucie';
+      }
+      document.getElementById('addTaskModal').classList.add('open');
+    }
+
+    function handleAddTaskSubmit(e) {
+      e.preventDefault();
+      const emp = document.getElementById('taskStaffSelect').value;
+      const time = document.getElementById('taskTime').value;
+      const loc = document.getElementById('taskLocation').value;
+      const title = document.getElementById('taskTitle').value;
+      const details = document.getElementById('taskDetails').value;
+
+      closeModal('addTaskModal');
+
+      const targetList = document.getElementById('tasks-' + emp);
+      if(targetList) {
+        const newEntry = document.createElement('div');
+        newEntry.className = 'task-entry';
+        newEntry.style.border = '1px solid #10b981';
+        newEntry.innerHTML = `
+          <div>
+            <div style="font-weight: 600;"><i class="fa-solid fa-clock" style="color: #60a5fa;"></i> ${time} - ${title} (${loc})</div>
+            <div style="font-size: 0.75rem; color: var(--text-dim);">${details}</div>
+          </div>
+          <span class="task-status-pill status-pending">Nové</span>
+        `;
+        targetList.prepend(newEntry);
+      }
+
+      showToast(`Nový úkol pro zaměstnance byl uložen a notifikován!`);
+    }
+
+    // Past Training History Modal
+    function openTrainingDetailModal(key) {
+      const data = pastTrainingLogs[key];
+      if(!data) return;
+
+      document.getElementById('histModalTitle').innerHTML = `<i class="fa-solid fa-clipboard-list" style="color: #3b82f6;"></i> ${data.title}`;
+      document.getElementById('histModalWhen').innerText = data.when;
+      document.getElementById('histModalCoach').innerText = data.coach;
+      document.getElementById('histModalLog').innerHTML = `<em>"${data.log}"</em>`;
+
+      const listContainer = document.getElementById('histModalParticipantsList');
+      listContainer.innerHTML = '';
+      data.participants.forEach((name) => {
+        const span = document.createElement('span');
+        span.style.cssText = 'display: inline-block; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px; margin: 2px 4px; font-size: 0.8rem;';
+        span.innerHTML = `<i class="fa-solid fa-user-check" style="color: #10b981; font-size: 0.7rem;"></i> ${name}`;
+        listContainer.appendChild(span);
+      });
+
+      document.getElementById('trainingDetailModal').classList.add('open');
+    }
+
+    // Admin approve / reject handlers
+    function approveRequest(elemId, successMsg) {
+      const el = document.getElementById(elemId);
+      if(el) el.remove();
+      showToast(successMsg || 'Rezervace byla správcem úspěšně schválena!');
+    }
+
+    function rejectRequest(elemId) {
+      const el = document.getElementById(elemId);
+      if(el) el.remove();
+      showToast('Žádost byla správcem zamítnuta.');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => { toast.classList.remove('show'); }, 3500);
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if(e.target === modal) modal.classList.remove('open');
+      });
+    });
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTrainingsList();
+      renderSportsCatalog();
+      selectCalendarDay('Středa', document.querySelector('.cal-day-card.selected-day'));
+    });
+  </script>
+</body>
+</html>

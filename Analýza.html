@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analýza systému SportFlow (Zjednodušená verze)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: 'default' });</script>
+  <style>
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-size: 11pt; padding: 0 !important; }
+      .no-print { display: none !important; }
+      .doc-container { border: none !important; box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
+      .page-break { page-break-before: always; }
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .doc-container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 3rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      color: #0f172a;
+    }
+
+    h1 { font-size: 2rem; color: #1e40af; margin-bottom: 0.25rem; }
+    h2 { font-size: 1.35rem; color: #1e3a8a; margin-top: 2rem; margin-bottom: 0.75rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.3rem; }
+    h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.4rem; color: #334155; }
+
+    p, li { font-size: 0.95rem; color: #334155; }
+    ul, ol { padding-left: 1.4rem; margin-bottom: 0.75rem; }
+    li { margin-bottom: 0.3rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+
+    .diagram-wrapper {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    .sign-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 1.5rem;
+      background: #f8fafc;
+      margin-top: 2rem;
+    }
+
+    .print-btn-bar {
+      max-width: 860px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 0.55rem 1.1rem;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+  </style>
+</head>
+<body>
+
+  <div class="print-btn-bar no-print">
+    <a href="index.html" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Zpět do webové aplikace</a>
+    <button onclick="window.print()" class="btn"><i class="fa-solid fa-print"></i> Vytisknout / Uložit jako PDF</button>
+  </div>
+
+  <div class="doc-container">
+    
+    <div style="border-bottom: 2px solid #2563eb; padding-bottom: 1rem; margin-bottom: 1.5rem;">
+      <h1>Analýza systému: SportFlow</h1>
+      <div style="font-size: 1rem; color: #64748b;">Rezervační systém sportovišť a vedených tréninků</div>
+    </div>
+
+    <!-- 1. Úvod -->
+    <h2>1. Úvod</h2>
+    <ul>
+      <li><strong>K čemu systém je:</strong> Přehledná webová stránka pro rezervaci sportovišť a přihlašování na vedené tréninky.</li>
+      <li><strong>Pro koho je určen:</strong> Pro návštěvníky areálu, trenéry a správce sportoviště.</li>
+      <li><strong>Co řeší:</strong> Nahrazuje papírové sešity a telefonáty. Umožňuje online platbu, nákup <strong>měsíčních permanentek</strong> na pravidelné lekce, schvalování tréninků správcem a zadávání úkolů personálu (např. úklid či úprava kurtů v daný čas).</li>
+    </ul>
+
+    <!-- 2. Role uživatelů -->
+    <h2>2. Role uživatelů</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Co v systému dělá</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Běžný uživatel</strong></td>
+          <td>Prohlíží hřiště a sporty, kupuje jednorázové vstupy i <strong>měsíční permanentky</strong>. Může si <strong>zarezervovat vlastní trénink</strong> (jde ke schválení správci).</td>
+        </tr>
+        <tr>
+          <td><strong>Trenér</strong></td>
+          <td>Vidí <strong>POUZE SVÉ VLASTNÍ LEKCE</strong>. Vypisuje nové tréninky (ke schválení správci) a po tréninku vyplňuje docházku a zápis.</td>
+        </tr>
+        <tr>
+          <td><strong>Správce (Admin)</strong></td>
+          <td>Schvaluje/zamítá tréninky a rezervace, zadává úkoly personálu v daný čas a nahlíží do historie proběhlých lekcí.</td>
+        </tr>
+        <tr>
+          <td><strong>Zaměstnanec</strong></td>
+          <td>Úklid a údržba – vidí své úkoly s časem a místem a označuje je jako splněné.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 3. Use Case Diagram -->
+    <h2>3. Use Case Diagram (Co kdo dělá)</h2>
+    <div class="diagram-wrapper">
+      <pre class="mermaid">
+flowchart TD
+    subgraph Uživatel
+        U1[Rezervace hřiště a lekce]
+        U2[Nákup měsíční permanentky]
+        U3[Rezervace vlastního tréninku]
+    end
+
+    subgraph Trenér
+        T1[Přehled pouze svých lekcí]
+        T2[Vypsání nového tréninku]
+        T3[Zápis docházky a tréninku]
+    end
+
+    subgraph Správce
+        A1[Schválení / zamítnutí tréninku]
+        A2[Přidělení úkolu zaměstnanci]
+        A3[Přehled historie a tržeb]
+    end
+
+    subgraph Zaměstnanec
+        Z1[Plnění zadaného úkolu]
+    end
+
+    U3 -->|ke schválení| A1
+    T2 -->|ke schválení| A1
+    A2 -->|úkol| Z1
+      </pre>
+    </div>
+
+    <!-- 4. Datový model -->
+    <h2>4. Datový model (Hlavní entity a vazby)</h2>
+    <div class="diagram-wrapper">
+      <pre class="mermaid">
+erDiagram
+    UZIVATEL ||--o{ REZERVACE : vytvari
+    UZIVATEL ||--o{ PERMANENTKA : kupuje
+    TRENER ||--o{ TRENINK : vede
+    HRISTE ||--o{ TRENINK : poskytuje
+    HRISTE ||--o{ REZERVACE : rezervovano
+    TRENINK ||--o{ PERMANENTKA : umoznuje
+    ZAMESTNANEC ||--o{ UKOL : dostava
+
+    UZIVATEL {
+        int id_uzivatel PK
+        string jmeno
+        string email
+    }
+
+    HRISTE {
+        int id_hriste PK
+        string nazev
+        decimal cena_hodina
+    }
+
+    TRENINK {
+        int id_trenink PK
+        string nazev
+        string den_v_tydnu
+        string cas
+        string stav
+    }
+
+    PERMANENTKA {
+        int id_permanentka PK
+        int pocet_vstupu
+        date platnost
+    }
+
+    UKOL {
+        int id_ukol PK
+        string cas
+        string misto
+        string stav
+    }
+      </pre>
+    </div>
+
+    <!-- 5. Workflow -->
+    <h2>5. Workflow (Hlavní procesy)</h2>
+
+    <h3>A. Nákup měsíční permanentky</h3>
+    <ol>
+      <li>Uživatel vybere trénink (např. Kruhový trénink každou středu).</li>
+      <li>Zvolí možnost <strong>„Koupit měsíční permanentku“</strong> (zvýhodněná cena za 4 lekce).</li>
+      <li>Zaplatí online (kartou / QR kódem).</li>
+      <li>Do profilu získá permanentku s QR kódem.</li>
+    </ol>
+
+    <h3>B. Rezervace vlastního tréninku (Schvalování)</h3>
+    <ol>
+      <li>Uživatel nebo trenér zadá požadavek (den, čas, hřiště, počet osob).</li>
+      <li>Žádost se odešle správci se stavem <strong>„Čeká na schválení“</strong>.</li>
+      <li>Správce v aplikaci klikne na <strong>„Schválit“</strong> (nebo zamítnout).</li>
+      <li>Žadatel obdrží potvrzení a hřiště je zarezervováno.</li>
+    </ol>
+
+    <h3>C. Zadání úkolu zaměstnanci</h3>
+    <ol>
+      <li>Správce zadá úkol: vybere zaměstnance, čas a místo (např. *Marie – úklid sálu ve 20:00*).</li>
+      <li>Zaměstnanci se úkol zobrazí a po dokončení klikne na <strong>„Hotovo“</strong>.</li>
+    </ol>
+
+    <!-- 6. Schválení klientem -->
+    <h2>6. Místo pro schválení klientem</h2>
+    <div class="sign-box">
+      <table style="border: none; margin: 0;">
+        <tr style="border: none;">
+          <td style="border: none; width: 35%;"><strong>Jméno a příjmení klienta:</strong></td>
+          <td style="border: none; border-bottom: 1px solid #475569;">&nbsp;</td>
+        </tr>
+        <tr style="border: none;">
+          <td style="border: none;"><strong>Datum schválení:</strong></td>
+          <td style="border: none; border-bottom: 1px solid #475569;">&nbsp;</td>
+        </tr>
+        <tr style="border: none;">
+          <td style="border: none; vertical-align: top; padding-top: 1.5rem;"><strong>Podpis:</strong></td>
+          <td style="border: none; border-bottom: 1px solid #475569; padding-top: 1.5rem;">&nbsp;</td>
+        </tr>
+      </table>
+
+      <div style="margin-top: 1.5rem;">
+        <strong>Připomínky klienta:</strong>
+        <div style="border-bottom: 1px dotted #94a3b8; height: 26px;"></div>
+        <div style="border-bottom: 1px dotted #94a3b8; height: 26px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
